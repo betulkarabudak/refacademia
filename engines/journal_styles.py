@@ -211,15 +211,103 @@ def _parse_csl_xml_to_config(
     )
 
 
+CROSSREF_JOURNALS_API = "https://api.crossref.org/journals"
+
+PUBLISHER_CSL_MAP: List[Tuple[str, str, str]] = [
+    ("elsevier", "elsevier-with-titles", "Elsevier (numeric, with titles)"),
+    ("springer", "springer-basic-brackets", "Springer - Basic (numeric, brackets)"),
+    ("nature", "nature", "Nature"),
+    ("royal society of chemistry", "royal-society-of-chemistry", "Royal Society of Chemistry"),
+    ("american chemical society", "american-chemical-society", "American Chemical Society"),
+    ("mdpi", "mdpi", "MDPI"),
+    ("frontiers", "frontiers", "Frontiers"),
+    ("ieee", "ieee", "IEEE"),
+    ("institute of electrical", "ieee", "IEEE"),
+    ("wiley", "american-medical-association", "Wiley / AMA"),
+    ("taylor & francis", "taylor-and-francis-national-library-of-medicine", "Taylor & Francis (NLM)"),
+    ("informa", "taylor-and-francis-national-library-of-medicine", "Taylor & Francis (NLM)"),
+    ("sage", "sage-vancouver", "SAGE - Vancouver"),
+    ("oxford university press", "oxford-university-press-scimed-numeric", "Oxford University Press"),
+    ("cambridge university press", "harvard-cite-them-right", "Cambridge University Press"),
+    ("plos", "plos", "PLOS"),
+    ("public library of science", "plos", "PLOS"),
+    ("american medical association", "american-medical-association", "AMA"),
+    ("bmj", "bmj", "BMJ"),
+    ("lancet", "the-lancet", "The Lancet"),
+    ("cell press", "cell", "Cell"),
+    ("dergipark", "apa", "APA 7th Edition"),
+    ("tübitak", "apa", "TÜBİTAK / APA"),
+    ("tubitak", "apa", "TÜBİTAK / APA"),
+]
+
+
+def _search_crossref_journal(query: str) -> Optional[Dict[str, str]]:
+    """Query Crossref Journals API + OpenAlex Sources API (250,000+ journals & ISO abbreviations)."""
+    try:
+        r = requests.get(
+            CROSSREF_JOURNALS_API,
+            params={"query": query, "rows": 5},
+            timeout=TIMEOUT,
+            headers={"User-Agent": "RefAcademia/2.0 (mailto:refacademia@example.org)"},
+        )
+        if r.status_code == 200:
+            items = (r.json().get("message") or {}).get("items") or []
+            if items:
+                q_low = query.lower().strip()
+                best = items[0]
+                for it in items:
+                    t = (it.get("title") or "").strip()
+                    if t.lower() == q_low:
+                        best = it
+                        break
+                issns = best.get("ISSN") or []
+                return {
+                    "title": (best.get("title") or "").strip(),
+                    "publisher": (best.get("publisher") or "").strip(),
+                    "issn": issns[0] if issns else "",
+                }
+    except Exception:
+        pass
+
+    # Fallback: OpenAlex Sources API (handles ISO abbreviations like 'Comput Biol Med', 'J Biol Chem')
+    try:
+        r2 = requests.get(
+            "https://api.openalex.org/sources",
+            params={"search": query, "per-page": 3},
+            timeout=TIMEOUT,
+            headers={"User-Agent": "RefAcademia/2.0 (mailto:refacademia@example.org)"},
+        )
+        if r2.status_code == 200:
+            results = r2.json().get("results") or []
+            if results:
+                top = results[0]
+                return {
+                    "title": (top.get("display_name") or "").strip(),
+                    "publisher": (top.get("host_organization_name") or "").strip(),
+                    "issn": (top.get("issn_l") or "").strip(),
+                }
+    except Exception:
+        pass
+    return None
+
+
+def _match_publisher_csl(publisher: str) -> Tuple[str, str]:
+    p_low = (publisher or "").lower()
+    for kw, slug, label in PUBLISHER_CSL_MAP:
+        if kw in p_low:
+            return slug, label
+    return "apa", publisher or "APA 7th Edition"
+
+
 def fetch_and_integrate_journal_style(query: str) -> Dict[str, Any]:
     """
-    Search the official CSL / Zotero Style Repository for a journal or institution style
-    (e.g. 'Analytical Methods', 'Lancet', 'PLOS ONE', 'ACS Nano'), fetch its official .csl,
-    resolve its parent style if dependent, and register it dynamically in RefAcademia.
+    Search the official CSL / Zotero Style Repository (10,000+ styles) AND Crossref Journals API
+    (100,000+ journals) for any journal or institution style (including abbreviations like 'Comput Biol Med'
+    or niche/new journals), resolve its parent/publisher official .csl, and register it dynamically.
     """
     q = (query or "").strip()
     if not q:
-        return {"ok": False, "error": "Lütfen bir dergi veya kurum adı yazın (örn. Analytical Methods)."}
+        return {"ok": False, "error": "Lütfen bir dergi veya kurum adı yazın (örn. Computers in Biology and Medicine)."}
 
     slug = _slugify_journal(q)
     style_id = f"journal_{slug.replace('-', '_')}"
@@ -258,10 +346,41 @@ def fetch_and_integrate_journal_style(query: str) -> Dict[str, Any]:
                 is_dependent = True
                 break
 
+    # 3. Crossref Journals API fallback (resolves abbreviations, variants, and 100,000+ journals via official title & publisher)
+    cr_meta: Optional[Dict[str, str]] = None
+    if not csl_xml:
+        cr_meta = _search_crossref_journal(q)
+        if cr_meta and cr_meta.get("title"):
+            cr_title = cr_meta["title"]
+            cr_slug = _slugify_journal(cr_title)
+            for try_url, dep in (
+                (f"{CSL_RAW_BASE}/{cr_slug}.csl", False),
+                (f"{CSL_RAW_BASE}/dependent/{cr_slug}.csl", True),
+            ):
+                xml_try = _fetch_text(try_url)
+                if xml_try:
+                    slug = cr_slug
+                    style_id = f"journal_{slug.replace('-', '_')}"
+                    csl_xml = xml_try
+                    source_url = try_url
+                    is_dependent = dep
+                    break
+            # 4. If still not in CSL repo individually, fetch the official Publisher's CSL stylesheet
+            if not csl_xml:
+                pub_slug, pub_label = _match_publisher_csl(cr_meta.get("publisher", ""))
+                pub_xml = _fetch_text(f"{CSL_RAW_BASE}/{pub_slug}.csl") or _fetch_text(f"{CSL_RAW_BASE}/apa.csl")
+                if pub_xml:
+                    slug = cr_slug
+                    style_id = f"journal_{slug.replace('-', '_')}"
+                    csl_xml = pub_xml
+                    source_url = f"{CSL_RAW_BASE}/{pub_slug}.csl"
+                    is_dependent = False
+                    cr_meta["publisher_label"] = pub_label
+
     if not csl_xml:
         return {
             "ok": False,
-            "error": f"'{q}' için CSL / Zotero stil deposunda eşleşen resmi stil bulunamadı. Tam dergi adını İngilizce yazmayı deneyin (örn. Analytical Methods, PLOS ONE, Nature, The Lancet).",
+            "error": f"'{q}' için CSL / Zotero ve Crossref dergi veritabanlarında eşleşen kayıt bulunamadı. Dergi adını kontrol edip tekrar deneyin.",
             "candidates": candidates,
         }
 
@@ -269,13 +388,13 @@ def fetch_and_integrate_journal_style(query: str) -> Dict[str, Any]:
     ns = {"csl": "http://purl.org/net/xbiblio/csl"}
     root = ET.fromstring(csl_xml)
     title_el = root.find(".//csl:info/csl:title", ns)
-    official_title = (title_el.text or q).strip() if title_el is not None else q
+    official_title = (cr_meta["title"] if (cr_meta and cr_meta.get("title")) else ((title_el.text or q).strip() if title_el is not None else q))
     issn_el = root.find(".//csl:info/csl:issn", ns) or root.find(".//csl:info/csl:eissn", ns)
-    issn = issn_el.text.strip() if (issn_el is not None and issn_el.text) else ""
+    issn = (issn_el.text.strip() if (issn_el is not None and issn_el.text) else "") or (cr_meta.get("issn", "") if cr_meta else "")
 
     independent_xml = csl_xml
     parent_slug = ""
-    parent_title = ""
+    parent_title = (cr_meta.get("publisher_label") or cr_meta.get("publisher", "")) if cr_meta else ""
     for link in root.findall(".//csl:info/csl:link", ns):
         if link.attrib.get("rel") == "independent-parent":
             parent_href = link.attrib.get("href", "")
