@@ -11,7 +11,7 @@ Her işletim sistemi ve geliştirme ortamı için aşağıdan tek tıkla indireb
 | Platform / Ortam | İndirme Dosyası | Kurulum |
 | :--- | :--- | :--- |
 | **Web (Tarayıcı)** | [refacademia.onrender.com](https://refacademia.onrender.com/) | Kurulum gerekmez — doğrudan açılır |
-| **macOS** | [RefAcademia-macOS.dmg](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-macOS.dmg) | Python gerekmez — `.dmg` açıp `RefAcademia.app` sürükleyin |
+| **macOS** | [RefAcademia-macOS.zip](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-macOS.zip) · [.dmg](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-macOS.dmg) | Python gerekmez — `.zip` açıp `RefAcademia.app` uygulamasına çift tıklayın |
 | **Windows** | [RefAcademia-Windows.exe](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-Windows.exe) | Python gerekmez — çift tıklayarak çalıştırın |
 | **Linux** | [RefAcademia-Linux](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-Linux) | Python gerekmez — `chmod +x RefAcademia-Linux && ./RefAcademia-Linux` |
 | **Python · Anaconda · Spyder · Jupyter** | [RefAcademia-Python-Anaconda-Spyder-Jupyter.zip](https://github.com/betulkarabudak/refacademia/releases/download/v1.0.0/RefAcademia-Python-Anaconda-Spyder-Jupyter.zip) | Klasöre açıp `RefAcademia_Spyder.py` veya `RefAcademia_Jupyter.ipynb` çalıştırın |
