@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RefAcademia — Akademik Atıf, Doğrulama ve Yazım Denetim Platformu</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">RA</div>
+      <div>
+        <h1>RefAcademia</h1>
+        <p>Akademik Atıf · Kaynakça · Doğrulama · Yazım Denetim Platformu</p>
+      </div>
+    </div>
+    <nav class="main-nav">
+      <button class="nav-btn active" data-view="analyzer">Makale Analizi &amp; Stil Algılama</button>
+      <button class="nav-btn" data-view="converter">Format Dönüştürücü</button>
+      <button class="nav-btn" data-view="paperpal-word">Word Makale Denetimi</button>
+      <button class="nav-btn" data-view="evidence">Atıf Kanıt &amp; Destek Kontrolü</button>
+      <button class="nav-btn" data-view="summarizer">Künye &amp; Makale Çıktıları</button>
+      <button class="nav-btn" data-view="library">Kaynakça Kütüphanesi <span id="lib-count-badge" class="badge">0</span></button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: UNIFIED ANALYZER -->
+    <section id="view-analyzer" class="view active">
+      <div class="card input-card">
+        <div class="card-header">
+          <div>
+            <h2>Makale ve Kaynakça Girişi</h2>
+            <p class="muted">Atıf stilini seçebilir veya <strong>Otomatik Algıla</strong> modunda bırakabilirsiniz — sistem tüm stilleri (TÜBİTAK, APA, İSNAD, Vancouver, IEEE, Harvard, MLA, Chicago, AMA, Nature) tek tek tarayıp en uygun stili bulur.</p>
+          </div>
+          <div class="upload-wrap">
+            <label class="btn btn-outline" for="file-upload">Dosya Yükle (.pdf, .docx, .txt, .bib, .ris)</label>
+            <input type="file" id="file-upload" accept=".pdf,.docx,.txt,.bib,.ris" hidden />
+          </div>
+        </div>
+
+        <div class="samples-bar">
+          <span class="samples-label">Hızlı Test Örnekleri:</span>
+          <button class="chip" data-sample="tubitak_sample">TÜBİTAK</button>
+          <button class="chip" data-sample="apa_sample">APA 7 Örneği</button>
+          <button class="chip" data-sample="vancouver_sample">Vancouver Örneği</button>
+          <button class="chip" data-sample="ieee_sample">IEEE Örneği</button>
+          <button class="chip" data-sample="isnad_sample">İSNAD 2 Örneği</button>
+          <button class="chip chip-warn" data-sample="mixed_errors_sample">Karışık Stil &amp; Hatalı Makale</button>
+          <button class="chip chip-ghost" id="btn-clear">Temizle</button>
+        </div>
+
+        <div class="input-grid">
+          <div class="field">
+            <label for="manuscript-input">Makale Metni (İsteğe bağlı: Kaynakçayı da doğrudan buraya yapıştırabilirsiniz)</label>
+            <textarea id="manuscript-input" rows="8" placeholder="Makale metninizi buraya yapıştırın... Örn: TÜBİTAK (YazarX vd., 2022), APA (AuthorX &amp; AuthorY, 2023) veya sayısal atıflar [1]..."></textarea>
+          </div>
+          <div class="field">
+            <label for="references-input">Kaynakça Listesi (Ayrı yapıştırabilir veya boş bırakıp metinden otomatik ayırabilirsiniz)</label>
+            <textarea id="references-input" rows="8" placeholder="Kaynakça satırlarınızı buraya yapıştırın... TÜBİTAK, APA, İSNAD, Vancouver, IEEE, Harvard, MLA, Chicago, AMA veya Nature olabilir."></textarea>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="style-select">Atıf Yazım Stili</label>
+            <select id="style-select">
+              <option value="auto" selected>Otomatik Algıla (20 Stili Tek Tek Ara)</option>
+              <option value="tubitak">TÜBİTAK</option>
+              <option value="apa7">APA 7th Edition</option>
+              <option value="apa6">APA 6th Edition</option>
+              <option value="apa7_tr">APA 7 (Türkçe - ve/vd.)</option>
+              <option value="vancouver">Vancouver (ICMJE)</option>
+              <option value="ieee">IEEE</option>
+              <option value="harvard">Harvard</option>
+              <option value="mla9">MLA 9th Edition</option>
+              <option value="chicago">Chicago (Author-Date)</option>
+              <option value="ama">AMA 11th Edition</option>
+              <option value="nature">Nature</option>
+              <option value="science">Science</option>
+              <option value="cell">Cell</option>
+              <option value="lancet">The Lancet</option>
+              <option value="plos">PLOS ONE</option>
+              <option value="acs">ACS (Kimya)</option>
+              <option value="rsc">RSC (Analitik Kimya)</option>
+              <option value="springer_numeric">Springer (Sayısal)</option>
+              <option value="elsevier_harvard">Elsevier (Harvard)</option>
+              <option value="isnad">İSNAD 2. Edisyon</option>
+            </select>
+          </div>
+
+          <div class="toggles-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-crossref" checked />
+              <span>Crossref Canlı DOI Doğrulama</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-paperpal" checked />
+              <span>Akademik Yazım &amp; Dil Denetimi</span>
+            </label>
+          </div>
+
+          <button id="btn-analyze" class="btn btn-primary btn-lg">
+            Tüm Modüllerle Analiz Et
+          </button>
+        </div>
+      </div>
+
+      <!-- LOADING INDICATOR -->
+      <div id="loading-box" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong>Analiz çalışıyor...</strong>
+          <p class="muted">Stiller tek tek taranıyor, atıf çapraz kontrolü, Crossref doğrulaması ve akademik yazım denetimi yapılıyor.</p>
+        </div>
+      </div>
+
+      <!-- RESULTS DASHBOARD -->
+      <div id="results-section" class="results-section hidden">
+        <!-- MIXED STYLE BANNER -->
+        <div id="mixed-banner" class="alert alert-warning hidden"></div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Algılanan / Seçili Stil</span>
+            <strong id="kpi-style" class="kpi-value">—</strong>
+            <span id="kpi-style-sub" class="kpi-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Atıf Uyum Puanı</span>
+            <strong id="kpi-refcheck" class="kpi-value">—</strong>
+            <span id="kpi-refcheck-sub" class="kpi-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Crossref Doğrulama</span>
+            <strong id="kpi-crossref" class="kpi-value">—</strong>
+            <span id="kpi-crossref-sub" class="kpi-sub">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Akademik Yazım &amp; Ton</span>
+            <strong id="kpi-paperpal" class="kpi-value">—</strong>
+            <span id="kpi-paperpal-sub" class="kpi-sub">—</span>
+          </div>
+        </div>
+
+        <!-- RESULT TABS -->
+        <div class="card results-card">
+          <div class="tabs-bar" style="justify-content:space-between; align-items:center;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="tab-btn active" data-tab="tab-style">Stil Tarama (20 Stil)</button>
+              <button class="tab-btn" data-tab="tab-refcheck">Atıf &amp; Kaynakça Denetimi</button>
+              <button class="tab-btn" data-tab="tab-crossref">Crossref / OpenAlex / PubMed</button>
+              <button class="tab-btn" data-tab="tab-paperpal">Akademik Yazım &amp; Hakem Kontrolü</button>
+              <button class="tab-btn" data-tab="tab-endnote">Format Dönüştürücü</button>
+            </div>
+            <button id="btn-download-report" class="btn btn-outline">Denetim Raporu İndir (.docx)</button>
+          </div>
+
+          <!-- TAB 1: STYLE DETECTION -->
+          <div id="tab-style" class="tab-panel active">
+            <div class="section-split">
+              <div>
+                <h3>Tek Tek Stil Eşleşme Sonuçları</h3>
+                <p class="muted">Sistem her bir atıf stilini hem metin içi atıflar hem de kaynakça yapısına göre ayrı ayrı puanlar.</p>
+                <div id="style-scores-list" class="scores-list"></div>
+              </div>
+              <div>
+                <h3>Kaynak Bazlı Stil Analizi</h3>
+                <p class="muted">Her bir kaynağın tekil olarak hangi stile benzediği ve baskın stille uyumu:</p>
+                <div id="per-ref-styles" class="per-ref-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: REFCHECK -->
+          <div id="tab-refcheck" class="tab-panel">
+            <div class="refcheck-summary" id="refcheck-summary"></div>
+            <h3>Tespit Edilen Bulgular ve Uyum İhlalleri</h3>
+            <div id="refcheck-issues" class="issues-list"></div>
+          </div>
+
+          <!-- TAB 3: CROSSREF / OPENALEX / PUBMED -->
+          <div id="tab-crossref" class="tab-panel">
+            <div class="panel-head-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <h3>Çoklu Veritabanı Doğrulama (Crossref · OpenAlex · PubMed)</h3>
+                <p class="muted">Her kaynak Crossref, OpenAlex ve PubMed üzerinden denetlenir; bulunan resmi kayıtlarla tek tıkla <strong>Auto-Fix</strong> yapabilirsiniz.</p>
+              </div>
+              <button id="btn-autofix-all" class="btn btn-primary">Bulunan Tüm Kaynakları Otomatik Düzelt</button>
+            </div>
+            <div id="crossref-list" class="crossref-list"></div>
+          </div>
+
+          <!-- TAB 4: PAPERPAL -->
+          <div id="tab-paperpal" class="tab-panel">
+            <div id="paperpal-metrics" class="paperpal-metrics"></div>
+            <h3>Gönderim Öncesi Hakem Kontrolü (Pre-Submission Checklist)</h3>
+            <div id="paperpal-presub" class="issues-list" style="margin-bottom:18px;"></div>
+            <h3>Akademik Yazım ve Dil Önerileri</h3>
+            <div id="paperpal-suggestions" class="issues-list"></div>
+          </div>
+
+          <!-- TAB 5: ENDNOTE CONVERTER -->
+          <div id="tab-endnote" class="tab-panel">
+            <div class="converter-toolbar">
+              <div class="control-group">
+                <label for="convert-style-select">Hedef Atıf Stiline Dönüştür (Metin İçi + Kaynakça)</label>
+                <select id="convert-style-select">
+                  <option value="tubitak">TÜBİTAK</option>
+                  <option value="apa7">APA 7th Edition</option>
+                  <option value="apa6">APA 6th Edition</option>
+                  <option value="apa7_tr">APA 7 (Türkçe - ve/vd.)</option>
+                  <option value="vancouver">Vancouver (ICMJE)</option>
+                  <option value="ieee">IEEE</option>
+                  <option value="harvard">Harvard</option>
+                  <option value="mla9">MLA 9th Edition</option>
+                  <option value="chicago">Chicago (Author-Date)</option>
+                  <option value="ama">AMA 11th Edition</option>
+                  <option value="nature">Nature</option>
+                  <option value="science">Science</option>
+                  <option value="cell">Cell</option>
+                  <option value="lancet">The Lancet</option>
+                  <option value="plos">PLOS ONE</option>
+                  <option value="acs">ACS (Kimya)</option>
+                  <option value="rsc">RSC (Analitik Kimya)</option>
+                  <option value="springer_numeric">Springer (Sayısal)</option>
+                  <option value="elsevier_harvard">Elsevier (Harvard)</option>
+                  <option value="isnad">İSNAD 2. Edisyon</option>
+                </select>
+              </div>
+              <div class="converter-actions">
+                <button id="btn-download-docx" class="btn btn-primary">Düzeltilmiş Makaleyi Word (.docx) İndir</button>
+                <button id="btn-copy-formatted" class="btn btn-outline">Kaynakçayı Kopyala</button>
+                <button id="btn-save-to-library" class="btn btn-outline">Kütüphaneye Kaydet</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <h4>Dönüştürülmüş Makale Metni (Metin İçi Atıflar: <span id="converted-body-style-label">APA 7</span>)</h4>
+              <pre id="converted-body-output" class="code-box" style="max-height:220px;"></pre>
+            </div>
+
+            <div class="converter-output-grid">
+              <div>
+                <h4>Biçimlendirilmiş Kaynakça (<span id="formatted-style-label">APA 7</span>)</h4>
+                <pre id="formatted-output" class="code-box"></pre>
+              </div>
+              <div>
+                <h4>BibTeX / RIS Dışa Aktarım</h4>
+                <div class="mini-tabs">
+                  <button class="mini-tab active" data-export-view="bibtex">BibTeX (.bib)</button>
+                  <button class="mini-tab" data-export-view="ris">RIS (.ris)</button>
+                </div>
+                <pre id="export-code-output" class="code-box"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1A: FORMAT CONVERTER (STANDALONE MODULE) -->
+    <section id="view-converter" class="view">
+      <div class="card input-card">
+        <div class="card-header">
+          <div>
+            <h2>Atıf &amp; Kaynakça Format Dönüştürücü</h2>
+            <p class="muted">Verdiğiniz herhangi bir formattaki (TÜBİTAK, APA, İSNAD, Vancouver, IEEE, Harvard, MLA, Chicago, AMA, Nature) makale metni ve kaynakçayı tek tıkla hedef formata çevirin.</p>
+          </div>
+          <div class="upload-wrap">
+            <label class="btn btn-outline" for="conv-file-upload">Dosya Yükle (.pdf, .docx, .txt, .bib, .ris)</label>
+            <input type="file" id="conv-file-upload" accept=".pdf,.docx,.txt,.bib,.ris" hidden />
+          </div>
+        </div>
+
+        <div class="samples-bar">
+          <span class="samples-label">Hızlı Dönüşüm Örnekleri:</span>
+          <button class="chip" data-conv-preset="apa_to_tubitak">APA 7 → TÜBİTAK</button>
+          <button class="chip" data-conv-preset="tubitak_to_apa">TÜBİTAK → APA 7</button>
+          <button class="chip" data-conv-preset="vancouver_to_tubitak">Vancouver → TÜBİTAK</button>
+          <button class="chip" data-conv-preset="ieee_to_apa">IEEE → APA 7</button>
+          <button class="chip chip-ghost" id="btn-conv-clear">Temizle</button>
+        </div>
+
+        <div class="input-grid">
+          <div class="field">
+            <label for="conv-manuscript-input">Makale Metni (İsteğe bağlı — Metin içi atıfları da hedef formata çevirir)</label>
+            <textarea id="conv-manuscript-input" rows="7" placeholder="Metin içi atıflar içeren makale metninizi buraya yapıştırabilirsiniz (isteğe bağlı)..."></textarea>
+          </div>
+          <div class="field">
+            <label for="conv-references-input">Kaynakça Listesi (Dönüştürmek istediğiniz kaynakları buraya yapıştırın)</label>
+            <textarea id="conv-references-input" rows="7" placeholder="Dönüştürülecek kaynakça satırlarınızı yapıştırın... (Örn: APA, Vancouver, IEEE, TÜBİTAK, İSNAD, Harvard vb.)"></textarea>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="conv-source-style">Kaynak Format (Verdiğiniz Format)</label>
+            <select id="conv-source-style">
+              <option value="auto" selected>Otomatik Algıla</option>
+              <option value="tubitak">TÜBİTAK</option>
+              <option value="apa7">APA 7th Edition</option>
+              <option value="apa6">APA 6th Edition</option>
+              <option value="apa7_tr">APA 7 (Türkçe - ve/vd.)</option>
+              <option value="vancouver">Vancouver (ICMJE)</option>
+              <option value="ieee">IEEE</option>
+              <option value="harvard">Harvard</option>
+              <option value="mla9">MLA 9th Edition</option>
+              <option value="chicago">Chicago (Author-Date)</option>
+              <option value="ama">AMA 11th Edition</option>
+              <option value="nature">Nature</option>
+              <option value="science">Science</option>
+              <option value="cell">Cell</option>
+              <option value="lancet">The Lancet</option>
+              <option value="plos">PLOS ONE</option>
+              <option value="acs">ACS (Kimya)</option>
+              <option value="rsc">RSC (Analitik Kimya)</option>
+              <option value="springer_numeric">Springer (Sayısal)</option>
+              <option value="elsevier_harvard">Elsevier (Harvard)</option>
+              <option value="isnad">İSNAD 2. Edisyon</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="conv-target-style">Hedef Format (Çevrilecek Format)</label>
+            <select id="conv-target-style">
+              <option value="tubitak" selected>TÜBİTAK</option>
+              <option value="apa7">APA 7th Edition</option>
+              <option value="apa6">APA 6th Edition</option>
+              <option value="apa7_tr">APA 7 (Türkçe - ve/vd.)</option>
+              <option value="vancouver">Vancouver (ICMJE)</option>
+              <option value="ieee">IEEE</option>
+              <option value="harvard">Harvard</option>
+              <option value="mla9">MLA 9th Edition</option>
+              <option value="chicago">Chicago (Author-Date)</option>
+              <option value="ama">AMA 11th Edition</option>
+              <option value="nature">Nature</option>
+              <option value="science">Science</option>
+              <option value="cell">Cell</option>
+              <option value="lancet">The Lancet</option>
+              <option value="plos">PLOS ONE</option>
+              <option value="acs">ACS (Kimya)</option>
+              <option value="rsc">RSC (Analitik Kimya)</option>
+              <option value="springer_numeric">Springer (Sayısal)</option>
+              <option value="elsevier_harvard">Elsevier (Harvard)</option>
+              <option value="isnad">İSNAD 2. Edisyon</option>
+            </select>
+          </div>
+
+          <button id="btn-run-convert" class="btn btn-primary btn-lg">Formata Çevir</button>
+        </div>
+      </div>
+
+      <div id="conv-results" class="card hidden" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <h3>Dönüştürme Sonucu</h3>
+            <p id="conv-summary-text" class="muted"></p>
+          </div>
+          <div class="converter-actions">
+            <button id="btn-conv-copy-refs" class="btn btn-primary">Kaynakçayı Kopyala</button>
+            <button id="btn-conv-copy-body" class="btn btn-outline hidden">Metni Kopyala</button>
+            <button id="btn-conv-download-docx" class="btn btn-outline">Word (.docx) İndir</button>
+            <button id="btn-conv-download-csl" class="btn btn-outline">Stil Dosyası İndir (.csl)</button>
+          </div>
+        </div>
+
+        <div id="conv-body-wrap" class="hidden" style="margin-bottom:16px;">
+          <h4>Dönüştürülmüş Makale Metni (<span id="conv-body-style-label">TÜBİTAK</span>)</h4>
+          <pre id="conv-body-output" class="code-box" style="max-height:240px;"></pre>
+        </div>
+
+        <div class="converter-output-grid">
+          <div>
+            <h4>Dönüştürülmüş Kaynakça (<span id="conv-refs-style-label">TÜBİTAK</span>)</h4>
+            <pre id="conv-refs-output" class="code-box"></pre>
+          </div>
+          <div>
+            <h4>Referans Yöneticisi Dışa Aktarım</h4>
+            <div class="mini-tabs">
+              <button class="mini-tab active" data-conv-export="bibtex">BibTeX (.bib)</button>
+              <button class="mini-tab" data-conv-export="ris">RIS (.ris)</button>
+              <button class="mini-tab" data-conv-export="enw">Tagged (.enw)</button>
+              <button class="mini-tab" data-conv-export="csl_json">CSL-JSON (.json)</button>
+            </div>
+            <pre id="conv-export-output" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUTOMATIC ONLINE JOURNAL STYLE FINDER & INTEGRATOR (10,000+ CSL STYLES) -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <h2>Dergi / Kurum Atıf Stilini İnternetten Bul veya İçe Aktar</h2>
+            <p class="muted">Listede olmayan bir dergi veya kurum stilini adını yazarak internetten otomatik entegre edin ya da <code>.csl</code>, <code>.ens</code>, <code>.json</code> stil dosyasını doğrudan sisteme içe aktarın.</p>
+          </div>
+        </div>
+
+        <div class="inline-form" style="margin-top:8px;">
+          <input type="text" id="journal-query-input" placeholder="Dergi veya kurum adı yazın..." />
+          <button id="btn-journal-fetch" class="btn btn-primary">Stili İnternetten Bul &amp; Entegre Et</button>
+          <label class="btn btn-outline" for="journal-import-file">Hedef Stil İçe Aktar (.csl / .ens / .json)</label>
+          <input type="file" id="journal-import-file" accept=".csl,.ens,.xml,.json" hidden />
+        </div>
+
+        <div id="journal-result-box" class="tool-box hidden" style="margin-top:14px;">
+          <div id="journal-result-meta" style="margin-bottom:8px;"></div>
+          <div id="journal-result-preview" style="font-size:13.5px; line-height:1.7;"></div>
+          <div class="converter-actions" style="margin-top:12px;">
+            <button id="btn-journal-use-convert" class="btn btn-primary">Bu Stili Hedef Olarak Seç &amp; Çevir</button>
+            <button id="btn-journal-dl-csl" class="btn btn-outline">Stil Dosyası İndir (.csl)</button>
+            <button id="btn-journal-dl-endnote" class="btn btn-outline">Stil Şablonu İndir (.txt)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1B: PAPERPAL WORD (.DOCX) PREFLIGHT CHECK -->
+    <section id="view-paperpal-word" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Word (.docx) Tam Makale &amp; Atıf Denetimi</h2>
+            <p class="muted">Word makalenizi tek seferde yükleyin; sistem 3 temel soruyu eksiksiz yanıtlar: <strong>1) Atıflar doğru mu?</strong> <strong>2) Metin içinde kullanılmış mı?</strong> <strong>3) Makale ve kaynak içerikleriyle uyumlu mu?</strong></p>
+          </div>
+          <button id="btn-ppw-sample" class="chip">Örnek Makale ile Test Et</button>
+        </div>
+
+        <label id="ppw-dropzone" class="dropzone" for="ppw-file-input" style="display:block;">
+          <div style="font-size:28px; margin-bottom:6px;">📄</div>
+          <strong style="font-size:15px;">Word Makalenizi Buraya Sürükleyip Bırakın veya Seçmek İçin Tıklayın</strong>
+          <p class="muted" style="margin-top:4px;">Desteklenen formatlar: <strong>.docx (Microsoft Word)</strong>, .pdf, .txt</p>
+          <div id="ppw-selected-file" style="margin-top:10px; font-size:13px; color:var(--primary); font-weight:600;"></div>
+          <input type="file" id="ppw-file-input" accept=".docx,.pdf,.txt" hidden />
+        </label>
+
+        <div class="controls-bar" style="margin-top:16px;">
+          <div class="control-group">
+            <label for="ppw-style-select">Atıf Yazım Stili</label>
+            <select id="ppw-style-select">
+              <option value="auto" selected>Otomatik Algıla (20 Stili Tek Tek Tara)</option>
+              <option value="tubitak">TÜBİTAK</option>
+              <option value="apa7">APA 7th Edition</option>
+              <option value="apa6">APA 6th Edition</option>
+              <option value="apa7_tr">APA 7 (Türkçe - ve/vd.)</option>
+              <option value="vancouver">Vancouver (ICMJE)</option>
+              <option value="ieee">IEEE</option>
+              <option value="harvard">Harvard</option>
+              <option value="mla9">MLA 9th Edition</option>
+              <option value="chicago">Chicago (Author-Date)</option>
+              <option value="ama">AMA 11th Edition</option>
+              <option value="nature">Nature</option>
+              <option value="science">Science</option>
+              <option value="cell">Cell</option>
+              <option value="lancet">The Lancet</option>
+              <option value="plos">PLOS ONE</option>
+              <option value="acs">ACS (Kimya)</option>
+              <option value="rsc">RSC (Analitik Kimya)</option>
+              <option value="springer_numeric">Springer (Sayısal)</option>
+              <option value="elsevier_harvard">Elsevier (Harvard)</option>
+              <option value="isnad">İSNAD 2. Edisyon</option>
+            </select>
+          </div>
+
+          <div class="toggles-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="ppw-chk-online" checked />
+              <span>Crossref / OpenAlex / PubMed Doğrulama</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="ppw-chk-claims" checked />
+              <span>Atıf–Makale İçerik Destek Kontrolü</span>
+            </label>
+          </div>
+
+          <button id="btn-ppw-run" class="btn btn-primary btn-lg">Word Makalesini Denetle</button>
+        </div>
+      </div>
+
+      <div id="ppw-loading" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong>Tam makale ve atıf denetimi çalışıyor...</strong>
+          <p class="muted">Word metni ayrıştırılıyor, atıf doğruluğu, metin içi kullanım eşleşmesi, kaynak içerik desteği ve akademik dil denetleniyor.</p>
+        </div>
+      </div>
+
+      <div id="ppw-results" class="hidden"></div>
+    </section>
+
+    <!-- VIEW 2: CITATION EVIDENCE & SUPPORT CHECKER -->
+    <section id="view-evidence" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Atıf Kanıt &amp; Destek Kontrolü (Gerçekten Destekliyor mu?)</h2>
+            <p class="muted">Makalenizdeki cümleyi ve atıf yaptığınız kaynağı (DOI, kaynakça satırı veya kaynağın kendi PDF/metni) girin; sistem atıfın kaynaktaki tam karşılığını bulur ve iddianızı gerçekten destekleyip desteklemediğini ölçer.</p>
+          </div>
+          <div class="upload-wrap">
+            <label class="btn btn-outline" for="evidence-source-upload">Kaynak PDF / Word Yükle</label>
+            <input type="file" id="evidence-source-upload" accept=".pdf,.docx,.txt" hidden />
+          </div>
+        </div>
+
+        <div class="samples-bar">
+          <span class="samples-label">Hızlı Test:</span>
+          <button class="chip" id="btn-ev-sample-support">Destekleyen Örnek (DOI ile)</button>
+          <button class="chip chip-warn" id="btn-ev-sample-contra">Çelişen / Hatalı Atıf Örneği</button>
+          <button class="chip" id="btn-ev-batch-manuscript" style="border-color:var(--primary); color:var(--primary); background:var(--primary-soft);">Makaledeki Tüm Atıfları Toplu Denetle</button>
+        </div>
+
+        <div class="input-grid">
+          <div class="field">
+            <label for="ev-claim-input">Makalenizdeki Cümle / İddia</label>
+            <textarea id="ev-claim-input" rows="5" placeholder="Örn: Otomatik atıf doğrulama yöntemleri akademik tutarlılığı artırmaktadır (YazarX vd., 2024)."></textarea>
+
+            <label for="ev-doi-input" style="margin-top:12px;">Atıf Yapılan Kaynağın DOI'si veya Kaynakça Satırı (İsteğe bağlı — özet otomatik çekilir)</label>
+            <input type="text" id="ev-doi-input" placeholder="Örn: 10.1234/ornek.123 veya makale başlığı / kaynakça satırı" />
+          </div>
+
+          <div class="field">
+            <label for="ev-source-text">Kaynak Metni / Özet / İlgili Sayfa (Boş bırakırsanız OpenAlex · Crossref · PubMed'den otomatik çekilir; dilerseniz PDF/Word yükleyin)</label>
+            <textarea id="ev-source-text" rows="8" placeholder="Atıf yaptığınız makalenin tam metnini, ilgili paragrafını buraya yapıştırabilir veya yukarıdan kaynak PDF'ini yükleyebilirsiniz..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button id="btn-ev-check" class="btn btn-primary btn-lg">Atıfı ve Destek Durumunu Kontrol Et</button>
+          <span class="muted">Türkçe iddia → İngilizce kaynak özeti çapraz eşleştirme ve çelişki (olumsuzluk/yön) tespiti desteklenir.</span>
+        </div>
+      </div>
+
+      <div id="ev-loading" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong>Kaynak taranıyor ve iddia destek analizi yapılıyor...</strong>
+          <p class="muted">OpenAlex, Crossref ve PubMed üzerinden kaynak özeti çekilip cümle bazında kanıt eşleştiriliyor.</p>
+        </div>
+      </div>
+
+      <div id="ev-single-result" class="card hidden"></div>
+      <div id="ev-batch-result" class="card hidden"></div>
+    </section>
+
+    <!-- VIEW 3: KÜNYE & ALL ARTICLE OUTPUTS + IMRaD SUMMARIZER -->
+    <section id="view-summarizer" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Künye &amp; Makale Çıktıları (Tüm Bilgiler · IMRaD Özet · 20 Atıf Stili)</h2>
+            <p class="muted">Herhangi bir makalenin <strong>künyesini, DOI'sini veya metnini/PDF/Word dosyasını</strong> ekleyin; sistem makaleyi bulup <strong>resmi künye, atıf sayısı, açık erişim linki, Özet·Giriş·Yöntem·Bulgular·Tartışma özetleri, sayısal bulgular, orijinal özet, 20 stilde hazır atıf/kaynakça ve BibTeX/RIS</strong> çıktılarının tamamını getirsin.</p>
+          </div>
+          <div class="upload-wrap">
+            <label class="btn btn-outline" for="sum-file-upload">Makale Yükle (.pdf, .docx, .txt)</label>
+            <input type="file" id="sum-file-upload" accept=".pdf,.docx,.txt" hidden />
+          </div>
+        </div>
+
+        <div class="samples-bar">
+          <span class="samples-label">Hızlı İşlemler:</span>
+          <button class="chip" id="btn-sum-from-analyzer">Makale Analizi Sekmesinden Aktar</button>
+          <button class="chip" id="btn-sum-sample-tr">Türkçe Örnek Makale</button>
+          <button class="chip" id="btn-sum-sample-doi" style="border-color:var(--primary); color:var(--primary); background:var(--primary-soft);">Örnek Künye ile Tüm Çıktıları Getir (YazarX vd., 2024)</button>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="sum-doi-input">Künye, DOI veya Makale Başlığı (Örn: APA/Vancouver/IEEE künye satırı veya DOI — tüm çıktılar otomatik çekilir)</label>
+          <input type="text" id="sum-doi-input" placeholder="Örn: YazarX, A., YazarY, B., &amp; YazarZ, C. (2024). Örnek Başlık 123... veya 10.1234/ornek.123" />
+        </div>
+
+        <div class="field">
+          <label for="sum-text-input">Makale Metni (İsteğe bağlı — künyeyi doğrudan buraya da yapıştırabilir veya PDF/Word yükleyebilirsiniz)</label>
+          <textarea id="sum-text-input" rows="7" placeholder="Makale metnini veya künyesini buraya yapıştırın ya da yukarıdan PDF / Word dosyası yükleyin..."></textarea>
+        </div>
+
+        <div style="margin-top:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <button id="btn-sum-run" class="btn btn-primary btn-lg">Tüm Çıktıları Getir (Künye + IMRaD)</button>
+          <label style="font-size:13px; display:flex; align-items:center; gap:6px;">
+            <span>Bölüm başına madde:</span>
+            <select id="sum-max-sentences" style="width:auto; padding:6px 10px;">
+              <option value="2">2 madde (Çok Kısa)</option>
+              <option value="3" selected>3 madde (İdeal)</option>
+              <option value="4">4 madde (Detaylı)</option>
+            </select>
+          </label>
+          <button id="btn-sum-copy" class="btn btn-outline hidden">Özeti Kopyala</button>
+        </div>
+      </div>
+
+      <div id="sum-loading" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div>
+          <strong>Makale veritabanlarından çekiliyor ve tüm çıktılar hazırlanıyor...</strong>
+          <p class="muted">Resmi künye, açık erişim tam metin, Özet/Giriş/Yöntem/Bulgular/Tartışma özetleri ve 10 atıf stili oluşturuluyor.</p>
+        </div>
+      </div>
+
+      <div id="sum-result" class="hidden"></div>
+    </section>
+
+    <!-- VIEW 4: ENDNOTE LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Kaynakça Kütüphanesi</h2>
+            <p class="muted">DOI ile Crossref'ten anında kaynak çekin, BibTeX/RIS veya düz metin içe aktarın, tüm kütüphaneyi dilediğiniz stilde dışa aktarın.</p>
+          </div>
+        </div>
+
+        <div class="library-tools-grid">
+          <div class="tool-box">
+            <h4>Crossref DOI ile Kaynak Ekle</h4>
+            <div class="inline-form">
+              <input type="text" id="doi-input" placeholder="Örn: 10.1234/ornek.123" />
+              <button id="btn-add-doi" class="btn btn-primary">DOI Çek &amp; Ekle</button>
+            </div>
+          </div>
+
+          <div class="tool-box">
+            <h4>Dışa Aktar / Stil Dönüştür</h4>
+            <div class="inline-form">
+              <select id="lib-export-style">
+                <option value="tubitak">TÜBİTAK</option>
+                <option value="apa7">APA 7th Edition</option>
+                <option value="apa6">APA 6th Edition</option>
+                <option value="apa7_tr">APA 7 (Türkçe)</option>
+                <option value="vancouver">Vancouver</option>
+                <option value="ieee">IEEE</option>
+                <option value="harvard">Harvard</option>
+                <option value="mla9">MLA 9</option>
+                <option value="chicago">Chicago</option>
+                <option value="ama">AMA</option>
+                <option value="nature">Nature</option>
+                <option value="science">Science</option>
+                <option value="cell">Cell</option>
+                <option value="lancet">The Lancet</option>
+                <option value="plos">PLOS ONE</option>
+                <option value="acs">ACS (Kimya)</option>
+                <option value="rsc">RSC (Analitik Kimya)</option>
+                <option value="springer_numeric">Springer (Sayısal)</option>
+                <option value="elsevier_harvard">Elsevier (Harvard)</option>
+                <option value="isnad">İSNAD 2. Edisyon</option>
+              </select>
+              <button id="btn-lib-export-fmt" class="btn btn-outline">Metin İndir</button>
+              <button id="btn-lib-export-bib" class="btn btn-outline">BibTeX</button>
+              <button id="btn-lib-export-ris" class="btn btn-outline">RIS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tool-box" style="margin-top: 16px;">
+          <h4>Toplu İçe Aktar (BibTeX, RIS veya Düz Metin Kaynakça)</h4>
+          <textarea id="lib-import-text" rows="3" placeholder="BibTeX (@article{...}), RIS (TY  - JOUR...) veya düz kaynakça satırları yapıştırın..."></textarea>
+          <div style="margin-top: 8px; display:flex; gap:10px; align-items:center;">
+            <button id="btn-lib-import" class="btn btn-primary">Kütüphaneye İçe Aktar</button>
+            <input type="text" id="lib-search" placeholder="Kütüphanede ara (yazar, başlık, yıl, DOI)..." style="margin-left:auto; max-width:300px;" />
+          </div>
+        </div>
+
+        <div id="library-list" class="library-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>

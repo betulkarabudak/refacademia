@@ -1,0 +1,29 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# macOS & IDE
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
+
+# Local binaries, app bundles & runtime logs
+bin/
+RefSuite.app/
+*.log
+
+# User-specific local library data
+data/library.json
+
+# GitHub Actions workflows (optional)
+.github/
+
