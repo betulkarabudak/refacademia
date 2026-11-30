@@ -2,9 +2,9 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "============================================"
-echo "  RefSuite - Standalone macOS .app Builder"
-echo "============================================"
+echo "==============================================="
+echo "  RefAcademia - Standalone macOS .app Builder"
+echo "==============================================="
 
 if [ -x "/opt/anaconda3/bin/python3" ]; then
   PY="/opt/anaconda3/bin/python3"
@@ -15,8 +15,7 @@ fi
 "$PY" -m pip install -r requirements.txt pyinstaller
 
 "$PY" -m PyInstaller --noconfirm --clean --windowed \
-  --name "RefSuite" \
-  --icon "RefSuite.app/Contents/Resources/AppIcon.icns" \
+  --name "RefAcademia" \
   --add-data "static:static" \
   --hidden-import "uvicorn.logging" \
   --hidden-import "uvicorn.loops" \
@@ -29,7 +28,9 @@ fi
   --hidden-import "uvicorn.lifespan" \
   --hidden-import "uvicorn.lifespan.on" \
   --hidden-import "multipart" \
+  --hidden-import "python_multipart" \
+  --hidden-import "PyPDF2" \
   desktop_entry.py
 
 echo ""
-echo "TAMAMLANDI! Bagimsiz macOS uygulamaniz hazir: dist/RefSuite.app"
+echo "TAMAMLANDI! Bagimsiz macOS uygulamaniz hazir: dist/RefAcademia.app"

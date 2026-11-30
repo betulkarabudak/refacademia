@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RefSuite Cross-Platform Standalone Entry Point (Windows .exe & macOS .app).
+RefAcademia Cross-Platform Standalone Entry Point (Windows .exe, macOS .app, Linux binary).
 Starts the FastAPI/Uvicorn server on port 8080 (or next free port) and opens the browser.
 """
 
@@ -61,8 +61,8 @@ def main() -> None:
     # 3. Open browser in background thread once Uvicorn is listening
     threading.Thread(target=_open_browser_when_ready, args=(chosen_port,), daemon=True).start()
 
-    # 4. Run Uvicorn directly in-process (works identically inside PyInstaller .exe and .app)
-    uvicorn.run(fastapi_app, host="127.0.0.1", port=chosen_port, log_level="warning")
+    # 4. Run Uvicorn directly in-process (log_config=None avoids --noconsole stdout=None crash on Windows)
+    uvicorn.run(fastapi_app, host="127.0.0.1", port=chosen_port, log_config=None)
 
 
 if __name__ == "__main__":

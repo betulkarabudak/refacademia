@@ -49,7 +49,7 @@ from engines.styles import (
 
 if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
     BASE_DIR = Path(sys._MEIPASS)
-    DATA_DIR = Path.home() / ".refsuite"
+    DATA_DIR = Path.home() / ".refacademia"
 else:
     BASE_DIR = Path(__file__).resolve().parent
     DATA_DIR = BASE_DIR / "data"

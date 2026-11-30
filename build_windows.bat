@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo ============================================
-echo   RefSuite - Windows .EXE Olusturucu
+echo   RefAcademia - Windows .EXE Olusturucu
 echo ============================================
 echo.
 
@@ -17,9 +17,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt pyinstaller
 
 echo.
-echo [2/3] RefSuite.exe derleniyor...
+echo [2/3] RefAcademia.exe derleniyor...
 python -m PyInstaller --noconfirm --clean --onefile --noconsole ^
-  --name "RefSuite" ^
+  --name "RefAcademia" ^
   --icon "assets\AppIcon.ico" ^
   --add-data "static;static" ^
   --hidden-import "uvicorn.logging" ^
@@ -33,6 +33,8 @@ python -m PyInstaller --noconfirm --clean --onefile --noconsole ^
   --hidden-import "uvicorn.lifespan" ^
   --hidden-import "uvicorn.lifespan.on" ^
   --hidden-import "multipart" ^
+  --hidden-import "python_multipart" ^
+  --hidden-import "PyPDF2" ^
   desktop_entry.py
 
 if %errorlevel% neq 0 (
@@ -43,7 +45,7 @@ if %errorlevel% neq 0 (
 
 echo.
 echo [3/3] TAMAMLANDI!
-echo Windows uygulamaniz hazir: dist\RefSuite.exe
+echo Windows uygulamaniz hazir: dist\RefAcademia.exe
 echo Cift tiklayarak kurulumsuz kullanabilirsiniz.
 echo.
 pause
