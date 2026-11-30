@@ -17,8 +17,6 @@ jobs:
         include:
           - os: windows-latest
             platform: windows
-          - os: macos-latest
-            platform: macos
           - os: ubuntu-latest
             platform: linux
 
@@ -95,7 +93,6 @@ jobs:
             - **Anaconda Ortam Dosyası:** `RefAcademia_Anaconda_environment.yml`
           files: |
             artifacts/RefAcademia-Windows.exe
-            artifacts/RefAcademia-macOS.zip
             artifacts/RefAcademia-Linux
             artifacts/RefAcademia-Python-Anaconda-Spyder-Jupyter.zip
             artifacts/RefAcademia_Jupyter.ipynb
